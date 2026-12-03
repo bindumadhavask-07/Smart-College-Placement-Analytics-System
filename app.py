@@ -4,249 +4,603 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
+# ==========================================
+# PAGE CONFIGURATION
+# ==========================================
+
 st.set_page_config(
-    page_title="DBIT Placement Analytics",
+    page_title="Smart College Placement Analytics",
     page_icon="🎓",
     layout="wide"
 )
 
-FILE = "students.csv"
+CSV_FILE = "students.csv"
+
+ELIGIBILITY_CGPA = 7.0
+
+# ==========================================
+# CUSTOM CSS
+# ==========================================
+
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --bg:#08090c; --panel:#121318; --panel2:#18191f; --ink:#f5f5f7; --muted:#a0a1aa; --line:#292a31; --red:#f04452; --red2:#b8162a; }
-.stApp { background:radial-gradient(ellipse at 12% 5%,rgba(189,20,43,.24),transparent 32%),radial-gradient(ellipse at 88% 28%,rgba(125,12,31,.20),transparent 34%),linear-gradient(135deg,#08090c 0%,#101014 48%,#09090b 100%); background-size:140% 140%; animation:ambientShift 18s ease-in-out infinite alternate; color:var(--ink); font-family:'DM Sans',sans-serif; }
-@keyframes ambientShift { 0%{background-position:0% 0%} 100%{background-position:100% 75%} }
-@keyframes riseIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-@keyframes softPulse { 0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)} 50%{box-shadow:0 10px 32px rgba(240,68,82,.10),inset 0 1px rgba(255,255,255,.04)} }
-[data-testid="stHeader"] { background:rgba(8,9,12,.45); }
-[data-testid="stSidebar"] { background:linear-gradient(180deg,#111114 0%,#09090b 100%); border-right:1px solid #28282e; }
-[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top:1rem; }
-.top-brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:13px 18px; min-height:66px; border:1px solid #323239; border-left:3px solid #e33443; border-radius:14px; background:linear-gradient(110deg,rgba(32,20,23,.96),rgba(17,17,21,.96)); box-shadow:0 8px 28px rgba(0,0,0,.25); }
-.brand-cap { font-size:1.8rem; filter:drop-shadow(0 0 9px rgba(240,68,82,.35)); }
-.brand-name { color:#fff; font-family:'Manrope',sans-serif; font-size:1.22rem; font-weight:800; letter-spacing:.01em; }
-.brand-name b { color:#ff5966; }
-.top-brand small { color:#aaaab3; flex-basis:100%; margin-left:49px; margin-top:-10px; font-size:.78rem; }
-[data-testid="stRadio"] > div { gap:8px; justify-content:flex-end; flex-wrap:wrap; }
-[data-testid="stRadio"] label { border:1px solid #34343b; border-radius:10px; background:#151519; padding:9px 14px!important; transition:all .2s ease; }
-[data-testid="stRadio"] label:hover { border-color:#a93340; background:#211417; }
-[data-testid="stRadio"] label:has(input:checked) { border-color:#e33443; background:linear-gradient(135deg,#e33443,#8e1021); box-shadow:0 5px 18px rgba(219,37,57,.2); }
-@media(max-width:900px) { .top-brand { margin-bottom:10px; } [data-testid="stRadio"] > div { justify-content:flex-start; } }
-.block-container { padding-top:2.2rem; padding-bottom:3rem; max-width:1450px; animation:riseIn .7s ease-out both; }
-[data-testid="stSidebar"] { background:linear-gradient(180deg,#111114 0%,#09090b 100%); border-right:1px solid #28282e; }
-[data-testid="stSidebar"] * { color:#e9e9ed; }
-[data-testid="stSidebar"] [data-testid="stRadio"] label { padding:7px 9px; border-radius:9px; transition:background .2s ease,color .2s ease; }
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:rgba(240,68,82,.12); color:#ff737e; }
-h1,h2,h3,h4 { color:var(--ink)!important; font-family:'Manrope',sans-serif!important; letter-spacing:-.03em; }
-h1 { font-size:2.4rem!important; font-weight:800!important; }
-h2 { font-size:1.2rem!important; font-weight:700!important; }
-h3,h4 { font-weight:700!important; }
-p, label, [data-testid="stCaptionContainer"] { color:#aaaab3; }
-[data-testid="stMetric"] { background:linear-gradient(145deg,rgba(27,27,33,.97),rgba(17,17,21,.97)); border:1px solid #303037; border-top:2px solid #8e1e2b; border-radius:16px; padding:18px 20px; box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025); animation:softPulse 7s ease-in-out infinite; transition:transform .25s ease,border-color .25s ease; }
-[data-testid="stMetric"]:hover { transform:translateY(-4px); border-color:#a93340; }
-[data-testid="stMetricLabel"] { color:#aaaab3!important; font-size:.86rem!important; }
-[data-testid="stMetricValue"] { color:#fff!important; font-family:'Manrope',sans-serif; font-size:1.8rem!important; font-weight:800!important; }
-[data-testid="stMetricDelta"] { color:#ff737e!important; font-size:.78rem; }
-[data-testid="stVerticalBlockBorderWrapper"] { border-radius:18px; }
-.stButton>button, .stDownloadButton>button { border-radius:10px; border:1px solid #fa5965; background:linear-gradient(135deg,#e33443,#a90e23); color:white; font-weight:700; padding:.55rem 1rem; transition:transform .2s ease,box-shadow .2s ease; }
-.stButton>button:hover, .stDownloadButton>button:hover { background:linear-gradient(135deg,#f24b58,#bd172e); color:white; transform:translateY(-2px); box-shadow:0 7px 20px rgba(219,37,57,.25); }
-[data-testid="stTextInput"] input,[data-testid="stNumberInput"] input,[data-testid="stSelectbox"]>div,[data-testid="stMultiSelect"]>div { background:#17171c!important; color:#f5f5f7!important; border-color:#35353d!important; }
-[data-baseweb="select"]>div { background:#17171c; border-color:#35353d; }
-hr { border-color:#292a31; }
-@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+
+/* MAIN BACKGROUND */
+.stApp {
+    background-color: #0B0B0B;
+    color: white;
+}
+
+/* SIDEBAR */
+[data-testid="stSidebar"] {
+    background-color: #151515;
+    border-right: 2px solid #E50914;
+}
+
+[data-testid="stSidebar"] * {
+    color: white !important;
+}
+
+/* MAIN HEADINGS */
+h1, h2, h3 {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+/* PARAGRAPHS AND LABELS */
+p, label, .stMarkdown {
+    color: #E5E5E5;
+}
+
+/* METRIC CARDS */
+[data-testid="stMetric"] {
+    background-color: #191919;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 5px solid #E50914;
+    box-shadow: 0px 4px 12px rgba(229,9,20,0.15);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #BBBBBB !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #FF303A !important;
+}
+
+/* BUTTONS */
+.stButton > button {
+    background-color: #E50914;
+    color: white !important;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.stButton > button:hover {
+    background-color: #B20710;
+    color: white !important;
+    border: 1px solid #FF303A;
+}
+
+/* INPUT FIELDS */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"],
+.stTextArea textarea {
+    background-color: #202020 !important;
+    color: white !important;
+    border: 1px solid #555555;
+    border-radius: 7px;
+}
+
+/* DATAFRAME */
+[data-testid="stDataFrame"] {
+    border: 1px solid #E50914;
+    border-radius: 10px;
+}
+
+/* SELECT BOX */
+[data-baseweb="select"] * {
+    color: white !important;
+}
+
+/* DIVIDERS */
+hr {
+    border-color: #E50914;
+}
+
+/* FORM */
+[data-testid="stForm"] {
+    background-color: #151515;
+    padding: 20px;
+    border: 1px solid #333333;
+    border-radius: 12px;
+}
+
+/* SUCCESS MESSAGE */
+[data-testid="stAlert"] {
+    border-radius: 8px;
+}
+
+/* SIDEBAR RADIO */
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    background-color: #202020;
+    padding: 9px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+}
+
+/* DOWNLOAD BUTTON */
+.stDownloadButton button {
+    background-color: #E50914;
+    color: white;
+}
+
+/* METRIC CARD TEXT */
+.metric-card {
+    background-color: #191919;
+    border-left: 5px solid #E50914;
+    padding: 20px;
+    border-radius: 12px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
+# ==========================================
+# DATA STRUCTURES
+# ==========================================
 
-if not os.path.exists(FILE):
-     df = pd.DataFrame(columns=[
-        "Name",
-        "USN",
-        "Department",
-        "CGPA",
-        "Skills",
-        "Placement Status"
-    ])
-     df.to_csv(FILE,index=False)
-def load_data():
+# LINKED LIST
 
-    df = pd.read_csv(FILE, dtype={"USN": str})
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
 
-    if not df.empty:
-        df["CGPA"] = pd.to_numeric(
-            df["CGPA"], errors="coerce"
+
+class StudentLinkedList:
+
+    def __init__(self):
+        self.head = None
+
+    def insert(self, data):
+        new_node = Node(data)
+
+        if self.head is None:
+            self.head = new_node
+            return
+
+        temp = self.head
+
+        while temp.next:
+            temp = temp.next
+
+        temp.next = new_node
+
+    def display(self):
+        students = []
+        temp = self.head
+
+        while temp:
+            students.append(temp.data)
+            temp = temp.next
+
+        return students
+
+
+# QUEUE
+
+class InterviewQueue:
+
+    def __init__(self):
+        self.queue = []
+
+    def enqueue(self, student):
+        self.queue.append(student)
+
+    def dequeue(self):
+        if self.queue:
+            return self.queue.pop(0)
+        return None
+
+    def display(self):
+        return self.queue
+
+
+# SELECTION SORT - DESCENDING CGPA
+
+def selection_sort(data):
+
+    students = data.copy()
+
+    for i in range(len(students)):
+
+        max_index = i
+
+        for j in range(i + 1, len(students)):
+
+            if float(students[j]["CGPA"]) > float(
+                students[max_index]["CGPA"]
+            ):
+                max_index = j
+
+        students[i], students[max_index] = (
+            students[max_index], students[i]
         )
 
-    return df
-# Brand and page navigation in the top bar
-brand_col, nav_col = st.columns([1.1, 2.2], vertical_alignment="center")
-with brand_col:
-    st.markdown(
-        "<div class='top-brand'><span class='brand-cap'>🎓</span><span class='brand-name'>DBIT <b>PLACEMENT</b></span>"
-        "<small>Smart College Placement System</small></div>",
-        unsafe_allow_html=True,
-    )
-with nav_col:
-    page = st.radio(
-        "Navigation",
-        ["Dashboard", "Registration", "Student Records"],
-        horizontal=True,
-        label_visibility="collapsed",
-        key="top_navigation",
-    )
+    return students
 
-if page=="Dashboard":
-    df = load_data()
-    st.markdown("<div style='color:#ff5966;font-weight:700;letter-spacing:.1em;font-size:.76rem'>CAREER OUTCOMES · DBIT</div>", unsafe_allow_html=True)
-    st.title("Placement overview")
-    st.caption("Don Bosco Institute of Technology, Bengaluru  ·  Student placement snapshot")
 
-    if len(df) == 0:
-        st.warning("No student records available. Register students first.")
-    else:
-        df = df.copy()
-        df["Department"] = df["Department"].fillna("Unknown")
-        df["Placement Status"] = df["Placement Status"].fillna("Not Placed")
-        df["CGPA"] = pd.to_numeric(df["CGPA"], errors="coerce")
-        departments = sorted(df["Department"].unique().tolist())
-        selected_departments = st.multiselect("Departments", departments, default=departments, placeholder="All departments")
-        view = df[df["Department"].isin(selected_departments)]
+# BINARY SEARCH - SEARCH BY USN
 
-        total = len(view)
-        placed = int(view["Placement Status"].astype(str).str.strip().str.casefold().eq("placed").sum())
-        not_placed = total - placed
-        percentage = placed / total * 100 if total else 0
-        avg_cgpa = view["CGPA"].mean()
-        department_count = view["Department"].nunique()
+def binary_search(data, target):
 
-        st.markdown("#### At a glance")
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Total students", f"{total:,}", help="Students in the selected departments")
-        c2.metric("Placed", f"{placed:,}", f"{percentage:.1f}% of students")
-        c3.metric("Awaiting placement", f"{not_placed:,}")
-        c4.metric("Average CGPA", f"{avg_cgpa:.2f}" if pd.notna(avg_cgpa) else "—", "out of 10")
+    low = 0
+    high = len(data) - 1
 
-        st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
-        left, right = st.columns([1, 1.35], gap="large")
-        with left:
-            st.markdown("#### Placement outcomes")
-            st.caption("Share of students placed so far")
-            status = view["Placement Status"].astype(str).str.strip().replace("", "Not Placed").value_counts()
-            if status.empty:
-                st.info("No placement data for this selection.")
-            else:
-                fig, ax = plt.subplots(figsize=(5.2, 3.5), facecolor="#121318")
-                colors = ["#f04452" if str(label).casefold() == "placed" else "#45454d" for label in status.index]
-                wedges, _ = ax.pie(status.values, colors=colors, startangle=90, counterclock=False,
-                                   wedgeprops={"width": .30, "edgecolor": "#121318", "linewidth": 3})
-                ax.text(0, .08, f"{percentage:.0f}%", ha="center", va="center", fontsize=25, weight="bold", color="#f5f5f7")
-                ax.text(0, -.19, "PLACED", ha="center", va="center", fontsize=9, weight="bold", color="#aaaab3")
-                ax.legend(wedges, [f"{k}  ·  {v}" for k, v in status.items()], loc="lower center", bbox_to_anchor=(.5, -.08), ncol=2, frameon=False, fontsize=9)
-                ax.set(aspect="equal")
-                fig.tight_layout()
-                st.pyplot(fig, use_container_width=True)
-                plt.close(fig)
+    while low <= high:
 
-        with right:
-            st.markdown("#### Students by department")
-            st.caption(f"{department_count} departments in the current view")
-            dept = view["Department"].value_counts().sort_values()
-            if dept.empty:
-                st.info("No department data for this selection.")
-            else:
-                fig, ax = plt.subplots(figsize=(7, 3.5), facecolor="#121318")
-                bars = ax.barh(dept.index.astype(str), dept.values, color="#e33443", height=.58)
-                ax.bar_label(bars, padding=7, color="#d0d0d5", fontsize=9)
-                ax.set_xlabel("Number of students", color="#aaaab3", fontsize=9)
-                ax.spines[["top", "right", "left"]].set_visible(False)
-                ax.spines["bottom"].set_color("#e5eaf2")
-                ax.tick_params(axis="y", length=0, colors="#526178")
-                ax.tick_params(axis="x", length=0, colors="#718096")
-                ax.grid(axis="x", color="#292a31", linewidth=.8)
-                ax.set_axisbelow(True)
-                ax.set_xlim(0, max(dept.values) * 1.18)
-                fig.tight_layout()
-                st.pyplot(fig, use_container_width=True)
-                plt.close(fig)
+        mid = (low + high) // 2
 
-        st.markdown("#### Academic profile")
-        cgpa_values = view["CGPA"].dropna()
-        if cgpa_values.empty:
-            st.info("No valid CGPA values available for this selection.")
+        current = str(data[mid]["USN"]).upper()
+
+        if current == target.upper():
+            return data[mid]
+
+        elif current < target.upper():
+            low = mid + 1
+
         else:
-            fig, ax = plt.subplots(figsize=(10, 2.5), facecolor="#121318")
-            ax.hist(cgpa_values, bins=np.arange(0, 11, 1), color="#d72b3d", edgecolor="#292a31", linewidth=2)
-            ax.set_xlim(0, 10)
-            ax.set_xticks(range(0, 11))
-            ax.set_xlabel("CGPA", color="#aaaab3", fontsize=9)
-            ax.set_ylabel("Students", color="#aaaab3", fontsize=9)
-            ax.spines[["top", "right", "left"]].set_visible(False)
-            ax.spines["bottom"].set_color("#e5eaf2")
-            ax.tick_params(colors="#718096", length=0)
-            ax.grid(axis="y", color="#292a31", linewidth=.8)
-            ax.set_axisbelow(True)
-            fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
+            high = mid - 1
+
+    return None
+
+
+# ==========================================
+# CSV MANAGEMENT
+# ==========================================
+
+COLUMNS = [
+    "Name",
+    "USN",
+    "Department",
+    "CGPA",
+    "Skills",
+    "Status",
+    "Company"
+]
+
+
+def load_data():
+
+    if os.path.exists(CSV_FILE):
+
+        df = pd.read_csv(CSV_FILE)
+
+        for col in COLUMNS:
+            if col not in df.columns:
+                df[col] = ""
+
+        df["USN"] = df["USN"].fillna("").astype(str)
+        df["CGPA"] = pd.to_numeric(df["CGPA"], errors="coerce")
+        df["Status"] = df["Status"].fillna("Not Placed")
+        df["Company"] = df["Company"].fillna("")
+        df["Name"] = df["Name"].fillna("")
+        df["Department"] = df["Department"].fillna("")
+        df["Skills"] = df["Skills"].fillna("")
+
+        return df[COLUMNS]
+
+    return pd.DataFrame(columns=COLUMNS)
+
+
+if "students" not in st.session_state:
+    st.session_state.students = load_data()
+
+if "interview_queue" not in st.session_state:
+    st.session_state.interview_queue = []
+
+
+def save_data():
+    st.session_state.students.to_csv(CSV_FILE, index=False)
+
+
+# ==========================================
+# LINKED LIST CREATION
+# ==========================================
+
+def get_linked_list():
+
+    linked_list = StudentLinkedList()
+
+    for _, row in st.session_state.students.iterrows():
+        linked_list.insert(row.to_dict())
+
+    return linked_list
+
+
+# ==========================================
+# SIDEBAR
+# ==========================================
+
+st.sidebar.title("🎓 PLACEMENT PORTAL")
+
+st.sidebar.caption("Smart College Analytics")
+
+page = st.sidebar.radio(
+    "NAVIGATION",
+    [
+        "Dashboard",
+        "Student Registration",
+        "Student Records",
+        "Eligibility Analysis",
+        "Top 10 Rankings",
+        "Interview Queue",
+        "Company Statistics",
+        "Student Search"
+    ]
+)
+
+st.sidebar.divider()
+
+st.sidebar.info(
+    f"Eligibility CGPA: {ELIGIBILITY_CGPA}"
+)
+
+st.sidebar.caption("Samsung SIC Hackathon Project")
+
+
+# ==========================================
+# COMMON DATA
+# ==========================================
+
+df = st.session_state.students
+
+total_students = len(df)
+
+if total_students > 0:
+
+    placed_students = len(
+        df[df["Status"].str.lower() == "placed"]
+    )
+
+    not_placed = total_students - placed_students
+
+    avg_cgpa = df["CGPA"].mean()
+
+    placement_percentage = (
+        placed_students / total_students
+    ) * 100
+
+else:
+
+    placed_students = 0
+    not_placed = 0
+    avg_cgpa = 0
+    placement_percentage = 0
+
+
+# ==========================================
+# DASHBOARD
+# ==========================================
+
+if page == "Dashboard":
+
+    st.markdown(
+        '<p class="main-title">🎓 Smart College Placement Analytics</p>',
+        unsafe_allow_html=True
+    )
+
+    st.write(
+        "Student Placement Management and Analytics Dashboard"
+    )
+
+    st.divider()
+
+    # METRIC CARDS
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        st.metric("Total Students", total_students)
+
+    with col2:
+        st.metric("Placed Students", placed_students)
+
+    with col3:
+        st.metric(
+            "Placement Percentage",
+            f"{placement_percentage:.2f}%"
+        )
+
+    with col4:
+        st.metric("Average CGPA", f"{avg_cgpa:.2f}")
+
+    st.divider()
+
+    if total_students == 0:
+
+        st.info(
+            "No student records found. "
+            "Register students or upload your CSV file."
+        )
+
+    else:
+
+        col1, col2 = st.columns(2)
+
+        # DEPARTMENT-WISE PLACEMENT
+
+        with col1:
+
+            st.subheader("Department-wise Placement")
+
+            dept_data = df.copy()
+
+            dept_data["Placed"] = (
+                dept_data["Status"].str.lower() == "placed"
+            ).astype(int)
+
+            dept_stats = dept_data.groupby(
+                "Department"
+            ).agg(
+                Total=("USN", "count"),
+                Placed=("Placed", "sum")
+            )
+
+            dept_stats["Percentage"] = (
+                dept_stats["Placed"] /
+                dept_stats["Total"] * 100
+            )
+
+            fig, ax = plt.subplots(figsize=(7, 4))
+
+            ax.bar(
+                dept_stats.index,
+                dept_stats["Percentage"]
+            )
+
+            ax.set_ylabel("Placement Percentage")
+            ax.set_ylim(0, 100)
+            ax.set_title("Department Placement Performance")
+
+            st.pyplot(fig)
             plt.close(fig)
 
+        # PLACEMENT STATUS
 
-# --------------------------------
-# 7. STUDENT REGISTRATION
-# --------------------------------
+        with col2:
 
-elif page == "Registration":
+            st.subheader("Placement Status")
+
+            fig, ax = plt.subplots(figsize=(6, 4))
+
+            ax.pie(
+                [placed_students, not_placed],
+                labels=["Placed", "Not Placed"],
+                autopct="%1.1f%%",
+                startangle=90
+            )
+
+            ax.set_title("Student Placement Distribution")
+
+            st.pyplot(fig)
+            plt.close(fig)
+
+        st.divider()
+
+        # TOP STUDENTS
+
+        st.subheader("🏆 Top 5 Students")
+
+        valid_students = df.dropna(subset=["CGPA"])
+
+        ranked = selection_sort(
+            valid_students.to_dict("records")
+        )
+
+        if ranked:
+
+            top_df = pd.DataFrame(ranked[:5])
+            top_df.insert(
+                0, "Rank", range(1, len(top_df) + 1)
+            )
+
+            st.dataframe(
+                top_df[
+                    ["Rank", "Name", "USN", "Department", "CGPA"]
+                ],
+                use_container_width=True,
+                hide_index=True
+            )
+
+        st.divider()
+
+        st.subheader("Recent Student Records")
+
+        st.dataframe(
+            df.tail(5),
+            use_container_width=True,
+            hide_index=True
+        )
+
+
+# ==========================================
+# STUDENT REGISTRATION
+# ==========================================
+
+elif page == "Student Registration":
 
     st.title("📝 Student Registration")
 
-    st.subheader("Enter Student Details")
+    st.write("Enter student information below.")
 
-    name = st.text_input("Student Name")
+    with st.form("student_registration"):
 
-    usn = st.text_input("USN")
+        col1, col2 = st.columns(2)
 
-    department = st.selectbox(
-        "Department",
-        ["CSE", "ISE", "ECE", "AIML", "ME", "CIVIL"]
-    )
+        with col1:
 
-    cgpa = st.number_input(
-        "CGPA",
-        min_value=0.0,
-        max_value=10.0,
-        value=0.0,
-        step=0.1
-    )
+            name = st.text_input("Student Name")
 
-    skills = st.text_input(
-        "Skills",
-        placeholder="Python, Java, SQL"
-    )
+            usn = st.text_input("USN")
 
-    status = st.selectbox(
-        "Placement Status",
-        ["Not Placed", "Placed"]
-    )
+            department = st.selectbox(
+                "Department",
+                ["CSE", "ISE", "ECE", "AIML", "ME", "CIVIL", "EEE"]
+            )
 
-    if st.button("➕ Register Student"):
+            cgpa = st.number_input(
+                "CGPA",
+                min_value=0.0,
+                max_value=10.0,
+                value=7.0,
+                step=0.1
+            )
 
-        if not name.strip() or not usn.strip():
+        with col2:
 
-            st.error("Please enter Student Name and USN.")
+            skills = st.text_input(
+                "Skills",
+                placeholder="Java, Python, SQL"
+            )
 
-        else:
+            status = st.selectbox(
+                "Placement Status",
+                ["Not Placed", "Placed"]
+            )
 
-            df = load_data()
+            company = st.text_input(
+                "Company Name (if placed)"
+            )
 
-            # CHECK DUPLICATE USN
+        submit = st.form_submit_button(
+            "Register Student",
+            use_container_width=True
+        )
 
-            if usn.strip().upper() in df["USN"].str.upper().values:
+        if submit:
 
-                st.error("USN already exists!")
+            if not name.strip() or not usn.strip():
+
+                st.error("Name and USN are required.")
+
+            elif (
+                usn.strip().upper() in
+                df["USN"].str.upper().values
+            ):
+
+                st.error("Duplicate USN is not allowed.")
+
+            elif status == "Placed" and not company.strip():
+
+                st.error("Enter the company name for placed students.")
 
             else:
-
-                # CREATE NEW STUDENT
 
                 new_student = pd.DataFrame([{
                     "Name": name.strip(),
@@ -254,66 +608,39 @@ elif page == "Registration":
                     "Department": department,
                     "CGPA": cgpa,
                     "Skills": skills.strip(),
-                    "Placement Status": status
+                    "Status": status,
+                    "Company": company.strip()
                 }])
 
-                # SAVE TO CSV
-
-                new_student.to_csv(
-                    FILE,
-                    mode="a",
-                    header=False,
-                    index=False
+                st.session_state.students = pd.concat(
+                    [df, new_student],
+                    ignore_index=True
                 )
 
+                save_data()
+
                 st.success(
-                    "Student Registered Successfully!"
+                    f"Student {name} registered successfully!"
                 )
 
                 st.rerun()
 
 
-# --------------------------------
-# 8. STUDENT RECORDS
-# --------------------------------
+# ==========================================
+# STUDENT RECORDS
+# ==========================================
 
 elif page == "Student Records":
 
     st.title("📋 Student Records")
 
-    df = load_data()
+    if df.empty:
 
-    if len(df) == 0:
-
-        st.warning("No student records found.")
+        st.info("No student records available.")
 
     else:
 
-        # SEARCH STUDENT
-
-        search = st.text_input(
-            "Search by Student Name or USN"
-        )
-
-        if search:
-
-            df = df[
-                df["Name"].str.contains(
-                    search,
-                    case=False,
-                    na=False
-                )
-                |
-                df["USN"].str.contains(
-                    search,
-                    case=False,
-                    na=False
-                )
-            ]
-
-        # DISPLAY RECORDS
-
-        st.write("Total Records:", len(df))
+        st.subheader("All Student Information")
 
         st.dataframe(
             df,
@@ -321,17 +648,347 @@ elif page == "Student Records":
             hide_index=True
         )
 
-        # DOWNLOAD RECORDS
+        st.divider()
 
-        csv = df.to_csv(index=False).encode("utf-8")
+        st.subheader("Delete Student Record")
+
+        delete_usn = st.text_input(
+            "Enter USN to delete"
+        )
+
+        if st.button("Delete Student"):
+
+            if delete_usn.strip().upper() in (
+                df["USN"].str.upper().values
+            ):
+
+                st.session_state.students = df[
+                    df["USN"].str.upper()
+                    != delete_usn.strip().upper()
+                ].reset_index(drop=True)
+
+                save_data()
+
+                st.success("Student record deleted.")
+
+                st.rerun()
+
+            else:
+
+                st.error("USN not found.")
 
         st.download_button(
-            "⬇️ Download Student Records",
-            data=csv,
-            file_name="DBIT_Student_Records.csv",
+            "Download Student CSV",
+            df.to_csv(index=False),
+            file_name="students.csv",
             mime="text/csv"
         )
 
 
+# ==========================================
+# ELIGIBILITY ANALYSIS
+# ==========================================
+
+elif page == "Eligibility Analysis":
+
+    st.title("🎯 Student Eligibility Analysis")
+
+    threshold = st.slider(
+        "Select Minimum Eligibility CGPA",
+        min_value=0.0,
+        max_value=10.0,
+        value=ELIGIBILITY_CGPA,
+        step=0.1
+    )
+
+    if df.empty:
+
+        st.info("Register students to view eligibility.")
+
+    else:
+
+        eligible = df[df["CGPA"] > threshold]
+
+        not_eligible = df[df["CGPA"] <= threshold]
+
+        col1, col2 = st.columns(2)
+
+        col1.metric("Eligible Students", len(eligible))
+        col2.metric("Non-Eligible Students", len(not_eligible))
+
+        st.subheader("Eligible Students")
+
+        st.dataframe(
+            eligible,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.subheader("Non-Eligible Students")
+
+        st.dataframe(
+            not_eligible,
+            use_container_width=True,
+            hide_index=True
+        )
 
 
+# ==========================================
+# TOP 10 RANKINGS
+# ==========================================
+
+elif page == "Top 10 Rankings":
+
+    st.title("🏆 Top 10 Student Rankings")
+
+    if df.empty:
+
+        st.info("No student records available.")
+
+    else:
+
+        valid_df = df.dropna(subset=["CGPA"])
+
+        ranked = selection_sort(
+            valid_df.to_dict("records")
+        )
+
+        top10 = pd.DataFrame(ranked[:10])
+
+        top10.insert(
+            0, "Rank", range(1, len(top10) + 1)
+        )
+
+        st.dataframe(
+            top10[
+                ["Rank", "Name", "USN", "Department", "CGPA"]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        fig, ax = plt.subplots(figsize=(10, 5))
+
+        ax.bar(
+            top10["Name"],
+            top10["CGPA"]
+        )
+
+        ax.set_title("Top 10 Students Based on CGPA")
+        ax.set_ylabel("CGPA")
+        ax.set_ylim(0, 10)
+
+        plt.xticks(rotation=30)
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+
+# ==========================================
+# INTERVIEW QUEUE
+# ==========================================
+
+elif page == "Interview Queue":
+
+    st.title("📞 Interview Management Queue")
+
+    st.write("FIFO - First In, First Out")
+
+    available_students = df[
+        df["Status"].str.lower() != "placed"
+    ]
+
+    if available_students.empty:
+
+        st.info("No unplaced students available.")
+
+    else:
+
+        selected_student = st.selectbox(
+            "Select Student",
+            available_students["USN"].tolist()
+        )
+
+        if st.button("Add to Interview Queue"):
+
+            if selected_student not in [
+                s["USN"]
+                for s in st.session_state.interview_queue
+            ]:
+
+                student = df[
+                    df["USN"] == selected_student
+                ].iloc[0].to_dict()
+
+                st.session_state.interview_queue.append(
+                    student
+                )
+
+                st.success("Student added to queue.")
+
+            else:
+
+                st.warning("Student already in the queue.")
+
+    st.divider()
+
+    st.subheader("Current Interview Queue")
+
+    queue = st.session_state.interview_queue
+
+    if queue:
+
+        queue_df = pd.DataFrame([
+            {
+                "Position": i + 1,
+                "Name": student["Name"],
+                "USN": student["USN"],
+                "Department": student["Department"]
+            }
+            for i, student in enumerate(queue)
+        ])
+
+        st.dataframe(
+            queue_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        if st.button("Process Next Student"):
+
+            completed = queue.pop(0)
+
+            st.success(
+                f"{completed['Name']} processed from interview queue."
+            )
+
+            st.rerun()
+
+        if st.button("Clear Queue"):
+
+            st.session_state.interview_queue = []
+
+            st.rerun()
+
+    else:
+
+        st.info("Interview queue is empty.")
+
+
+# ==========================================
+# COMPANY STATISTICS
+# ==========================================
+
+elif page == "Company Statistics":
+
+    st.title("🏢 Company-wise Recruitment Statistics")
+
+    placed_df = df[
+        (df["Status"].str.lower() == "placed") &
+        (df["Company"].str.strip() != "")
+    ]
+
+    if placed_df.empty:
+
+        st.info("No company recruitment records available.")
+
+    else:
+
+        company_stats = placed_df.groupby(
+            "Company"
+        ).size().reset_index(name="Students Recruited")
+
+        company_stats = company_stats.sort_values(
+            "Students Recruited",
+            ascending=False
+        )
+
+        st.dataframe(
+            company_stats,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        fig, ax = plt.subplots(figsize=(10, 5))
+
+        ax.bar(
+            company_stats["Company"],
+            company_stats["Students Recruited"]
+        )
+
+        ax.set_title("Company-wise Recruitment")
+        ax.set_ylabel("Students Recruited")
+
+        plt.xticks(rotation=30)
+
+        st.pyplot(fig)
+        plt.close(fig)
+
+
+# ==========================================
+# STUDENT SEARCH - BINARY SEARCH
+# ==========================================
+
+elif page == "Student Search":
+
+    st.title("🔍 Search Student by USN")
+
+    search_usn = st.text_input(
+        "Enter Student USN",
+        placeholder="Example: 1DB24CS001"
+    )
+
+    if st.button("Search Student"):
+
+        if df.empty:
+
+            st.warning("No student records available.")
+
+        elif not search_usn.strip():
+
+            st.warning("Enter a USN to search.")
+
+        else:
+
+            # Binary search requires sorted USNs.
+
+            sorted_records = sorted(
+                df.to_dict("records"),
+                key=lambda x: str(x["USN"]).upper()
+            )
+
+            result = binary_search(
+                sorted_records,
+                search_usn.strip()
+            )
+
+            if result:
+
+                st.success("Student found!")
+
+                result_df = pd.DataFrame([result])
+
+                st.dataframe(
+                    result_df,
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+            else:
+
+                st.error("Student not found.")
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.sidebar.divider()
+
+st.sidebar.caption(
+    "Smart College Placement Analytics System"
+)
+
+st.sidebar.caption(
+    "Developed using Python & Streamlit"
+)
