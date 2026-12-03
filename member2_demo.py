@@ -1,8 +1,4 @@
-"""
-Small practice program for Member 2.
-Run from the project root:
-    python member2_demo.py
-"""
+
 
 from modules.data_structures import LinkedList, InterviewQueue
 
