@@ -15,14 +15,8 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 :root { --bg:#08090c; --panel:#121318; --panel2:#18191f; --ink:#f5f5f7; --muted:#a0a1aa; --line:#292a31; --red:#f04452; --red2:#b8162a; }
-.stApp { position:relative; isolation:isolate; background:linear-gradient(135deg,#08090c 0%,#101014 48%,#09090b 100%); color:var(--ink); font-family:'DM Sans',sans-serif; }
-/* Slow moving red ambient glow behind the dashboard */
-.stApp::before, .stApp::after { content:""; position:fixed; inset:-24%; z-index:0; pointer-events:none; }
-.stApp::before { background:radial-gradient(ellipse at 18% 20%,rgba(210,25,49,.32),transparent 30%),radial-gradient(ellipse at 78% 38%,rgba(124,12,33,.27),transparent 34%),radial-gradient(ellipse at 52% 92%,rgba(91,15,27,.20),transparent 30%); filter:blur(34px); animation:ambientDrift 22s ease-in-out infinite alternate; }
-.stApp::after { inset:0; background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.018) 48%,transparent 68%); background-size:220% 100%; animation:ambientSweep 18s ease-in-out infinite; }
-[data-testid="stMain"], [data-testid="stSidebar"], [data-testid="stHeader"] { position:relative; z-index:1; }
-@keyframes ambientDrift { 0%{transform:translate3d(-2%,0,0) scale(1)} 50%{transform:translate3d(2%,2%,0) scale(1.06)} 100%{transform:translate3d(-1%,3%,0) scale(1.02)} }
-@keyframes ambientSweep { 0%,15%{background-position:180% 0} 65%,100%{background-position:-180% 0} }
+.stApp { background:radial-gradient(ellipse at 12% 5%,rgba(189,20,43,.24),transparent 32%),radial-gradient(ellipse at 88% 28%,rgba(125,12,31,.20),transparent 34%),linear-gradient(135deg,#08090c 0%,#101014 48%,#09090b 100%); background-size:140% 140%; animation:ambientShift 18s ease-in-out infinite alternate; color:var(--ink); font-family:'DM Sans',sans-serif; }
+@keyframes ambientShift { 0%{background-position:0% 0%} 100%{background-position:100% 75%} }
 @keyframes riseIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
 @keyframes softPulse { 0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025)} 50%{box-shadow:0 10px 32px rgba(240,68,82,.10),inset 0 1px rgba(255,255,255,.04)} }
 [data-testid="stHeader"] { background:rgba(8,9,12,.45); }
@@ -337,6 +331,7 @@ elif page == "Student Records":
             file_name="DBIT_Student_Records.csv",
             mime="text/csv"
         )
+
 
 
 
